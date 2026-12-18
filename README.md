@@ -2,7 +2,7 @@
 
 ## Student Details
 - **Name:** Akshat Anand *(update if needed)*
-- **University Roll Number:** `<YOUR_ROLL_NUMBER>`
+- **University Roll Number:** `202401100400022`
 - **Forked Repository:** https://github.com/AkshatAnand007/SSED-ESE-Set-B
 - **Docker Hub Images:**
   - Backend: `akshatanand007/food-ordering-backend:v1` (https://hub.docker.com/r/akshatanand007/food-ordering-backend)

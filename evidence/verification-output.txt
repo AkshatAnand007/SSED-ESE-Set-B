@@ -1,0 +1,58 @@
+﻿=== Q1: KUBERNETES RESOURCES (food-ordering) ===
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-85648f68d6-69dvj    1/1     Running   0          18m
+pod/frontend-6bb5ccfcc5-dlstk   1/1     Running   0          26m
+pod/mysql-f794856b9-fkvdn       1/1     Running   0          26m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.103.71.218   <none>        8080/TCP       26m
+service/frontend   NodePort    10.109.74.219   <none>        80:30080/TCP   26m
+service/mysql      ClusterIP   10.107.159.46   <none>        3306/TCP       26m
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/mysql-pvc   Bound    pvc-e3df3f9a-9543-44e8-af32-6ea07ba929b7   1Gi        RWO            hostpath       <unset>                 26m
+
+NAME                                              CLASS   HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/food-ordering-ingress   nginx   *                 80      26m
+
+=== Q1: FRONTEND HTML CHECK (http://localhost:30080/) ===
+<!doctype html><html lang="en" data-critters-container><head><meta charset="utf-8"><title>Campus Eats</title><base href="/"><style>body{margin:0;background:#fff7ed;color:#292524;font:16px system-ui}</style><link rel="stylesheet" href="styles-Z7NB6MZV.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-Z7NB6MZV.css"></noscript></head><body><app-root></app-root><script src="polyfills-FFHMD2TL.js" type="module"></script><script src="main-VFF2U7OI.js" type="module"></script></body></html>
+
+=== Q1: BACKEND HEALTH CHECK (http://localhost:30080/api/health & in-cluster /health) ===
+External via Nginx proxy: 
+In-cluster backend:8080/health: {"status":"ok"}
+
+=== Q1: MENU API (/api/menu) ===
+[{"name":"Margherita Pizza","price":249,"id":1},{"name":"Veg Burger","price":129,"id":2},{"name":"Pasta Alfredo","price":199,"id":3}]
+
+=== Q1: ORDERS API (/api/orders - MySQL Persisted) ===
+[{"id":"FOOD-1797585188731","payload":"[{id=1, name=Margherita Pizza, price=249}]","created_at":"2026-12-18T09:13:15.000+00:00"}]
+
+=== Q2: KUBERNETES RESOURCES (monitoring) ===
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/grafana-75bcb94db8-l6278              1/1     Running   0          22m
+pod/kube-state-metrics-6b7d4dc99f-g99lc   1/1     Running   0          26m
+pod/prometheus-54d7965df6-2j6b9           1/1     Running   0          26m
+
+NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+service/grafana              NodePort    10.97.196.219    <none>        3000:30300/TCP   26m
+service/kube-state-metrics   ClusterIP   10.97.12.53      <none>        8080/TCP         26m
+service/prometheus           NodePort    10.102.253.124   <none>        9090:30090/TCP   26m
+
+=== Q2: PROMETHEUS TARGETS ===
+{"status":"success","data":{"activeTargets":[{"discoveredLabels":{"__address__":"backend.food-ordering.svc.cluster.local:8080","__metrics_path__":"/actuator/prometheus","__scheme__":"http","__scrape_interval__":"15s","__scrape_timeout__":"10s","job":"food-ordering-spring"},"labels":{"instance":"backend.food-ordering.svc.cluster.local:8080","job":"food-ordering-spring"},"scrapePool":"food-ordering-spring","scrapeUrl":"http://backend.food-ordering.svc.cluster.local:8080/actuator/prometheus","globalUrl":"http://backend.food-ordering.svc.cluster.local:8080/actuator/prometheus","lastError":"","lastScrape":"2026-12-18T09:29:18.334137905Z","lastScrapeDuration":0.06258467,"health":"up","scrapeInterval":"15s","scrapeTimeout":"10s"},{"discoveredLabels":{"__address__":"kube-state-metrics.monitoring.svc.cluster.local:8080","__metrics_path__":"/metrics","__scheme__":"http","__scrape_interval__":"15s","__scrape_timeout__":"10s","job":"kube-state-metrics"},"labels":{"instance":"kube-state-metrics.monitoring.svc.cluster.local:8080","job":"kube-state-metrics"},"scrapePool":"kube-state-metrics","scrapeUrl":"http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics","globalUrl":"http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics","lastError":"","lastScrape":"2026-12-18T09:29:19.161122637Z","lastScrapeDuration":0.021158193,"health":"up","scrapeInterval":"15s","scrapeTimeout":"10s"}],"droppedTargets":[],"droppedTargetCounts":{"food-ordering-spring":0,"kube-state-metrics":0}}}
+
+=== Q2: PROMQL QUERY 1 (HTTP Request Rate) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797586168.451,"0.3789473684210526"]}]}}
+
+=== Q2: PROMQL QUERY 2 (95th Percentile Latency) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797586168.536,"0.19237874159999985"]}]}}
+
+=== Q2: PROMQL QUERY 3 (HTTP 5xx Error Rate) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797586168.634,"0"]}]}}
+
+=== Q2: PROMQL QUERY 4 (Backend Pod Readiness) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797586168.726,"1"]}]}}
+
+=== Q2: GRAFANA ALERT RULE STATUS ===
+{"status":"success","data":{"groups":[{"name":"food-ordering-latency-alerts","file":"Food Ordering Alerts","rules":[{"state":"inactive","name":"High p95 HTTP Response Latency (\u003e 1s)","query":"histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) and (sum(rate(http_server_requests_seconds_count[5m])) \u003e 0.05)","duration":120,"annotations":{"description":"p95 latency is above 1s with active request rate \u003e 0.05 req/s.","summary":"Food Ordering API 95th percentile latency exceeded 1 second for 2 minutes"},"alerts":[{"labels":{"alertname":"High p95 HTTP Response Latency (\u003e 1s)","grafana_folder":"Food Ordering Alerts","service":"food-ordering-backend","severity":"warning"},"annotations":{"description":"p95 latency is above 1s with active request rate \u003e 0.05 req/s.","summary":"Food Ordering API 95th percentile latency exceeded 1 second for 2 minutes"},"state":"Normal","activeAt":"2026-12-18T09:26:40Z","value":""}],"totals":{"normal":1},"totalsFiltered":{"normal":1},"labels":{"service":"food-ordering-backend","severity":"warning"},"health":"ok","type":"alerting","lastEvaluation":"2026-12-18T09:29:10Z","evaluationTime":0.146346834}],"totals":{"inactive":1},"interval":30,"lastEvaluation":"2026-12-18T09:29:10Z","evaluationTime":0.146346834}],"totals":{"inactive":1}}}

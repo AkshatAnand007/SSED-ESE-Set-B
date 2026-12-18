@@ -136,3 +136,18 @@ Auto-provisioned in Grafana (and exported at [grafana/food-ordering-dashboard.js
   ```
 - **False-Alert Prevention:** When there are no requests (or traffic is below `0.05 req/s`), `histogram_quantile` can yield `NaN` or stale spikes. The `and (... > 0.05)` filter suppresses the series during idle periods, and `noDataState: OK` ensures Grafana treats empty data as healthy (`OK`) rather than firing false alerts.
 - **Controlled Demonstration:** Triggered slow requests via `/api/test/slow?ms=1600` (and 5xx via `/api/test/error`) to drive p95 latency above `1s` for > 2 minutes until the alert transitioned from `Pending` to `Firing`.
+
+---
+
+## Screenshots & Evidence
+
+- **Kubernetes Pods, Services, Bound PVC & Ingress:** [00-kubectl-deployment-status.png](screenshots/00-kubectl-deployment-status.png)
+- **Angular Frontend Menu & Demo Order Confirmation:** [01-frontend-menu-and-order.png](screenshots/01-frontend-menu-and-order.png)
+- **Spring Boot `/actuator/prometheus` Metrics Endpoint:** [02-actuator-prometheus-metrics.png](screenshots/02-actuator-prometheus-metrics.png)
+- **Prometheus Scrape Targets (`UP`):** [03-prometheus-targets-up.png](screenshots/03-prometheus-targets-up.png)
+- **PromQL Query 1 (HTTP Request Rate):** [04-promql-query1-request-rate.png](screenshots/04-promql-query1-request-rate.png)
+- **PromQL Query 2 (95th Percentile Latency):** [05-promql-query2-p95-latency.png](screenshots/05-promql-query2-p95-latency.png)
+- **PromQL Query 3 (HTTP 5xx Response Rate):** [06-promql-query3-5xx-rate.png](screenshots/06-promql-query3-5xx-rate.png)
+- **Grafana Dashboard (`Food Ordering Application Performance`):** [07-grafana-dashboard.png](screenshots/07-grafana-dashboard.png)
+- **Grafana Latency Alert Rule (`Firing`):** [08-grafana-alert-firing.png](screenshots/08-grafana-alert-firing.png)
+- **Raw Verification Outputs:** [evidence/verification-output.txt](evidence/verification-output.txt) and [evidence/alert-firing-output.txt](evidence/alert-firing-output.txt)

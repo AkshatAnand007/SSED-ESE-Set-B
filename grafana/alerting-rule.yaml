@@ -1,0 +1,57 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: food-ordering-latency-alerts
+    folder: Food Ordering Alerts
+    interval: 30s
+    rules:
+      - uid: food-ordering-p95-latency-gt-1s
+        title: High p95 HTTP Response Latency (> 1s)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus-ds
+            model:
+              editorMode: code
+              expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) and (sum(rate(http_server_requests_seconds_count[5m])) > 0.05)
+              instant: true
+              range: false
+              refId: A
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: OK
+        for: 2m
+        annotations:
+          summary: "Food Ordering API 95th percentile latency exceeded 1 second for 2 minutes"
+          description: "p95 latency is above 1s with active request rate > 0.05 req/s."
+        labels:
+          severity: warning
+          service: food-ordering-backend
